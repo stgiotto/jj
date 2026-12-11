@@ -312,8 +312,8 @@ document.addEventListener("DOMContentLoaded", () => {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const age = Number(document.getElementById("e-age").value);
-    if (age < 22) {
-      alert("示範會員年齡須為 22 歲以上。");
+    if (!Number.isFinite(age) || age < 18) {
+      alert("會員年齡須為 18 歲以上。");
       return;
     }
     const id = document.getElementById("e-id").value || XinXianStore.genId();
