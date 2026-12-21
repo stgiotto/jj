@@ -1,4 +1,20 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  const panel = document.querySelector("main");
+  panel.hidden = true;
+  let allowed = false;
+  try {
+    if (window.top === window && /^#edit=[A-Za-z0-9_-]{43}$/.test(location.hash)) {
+      const {data,error}=await XinXianCloud.client.rpc("jj_can_edit");
+      allowed = !error && data === true;
+    }
+  } catch {}
+  if (!allowed) {
+    panel.textContent = "請使用最新的完整後台連結開啟。若已使用完整連結，請確認網路後重試。";
+    panel.hidden=false;
+    return;
+  }
+  window.addEventListener("hashchange",()=>location.reload());
+  panel.hidden=false;
   const tbody = document.getElementById("admin-tbody");
   const search = document.getElementById("admin-search");
   const citySel = document.getElementById("e-city");
@@ -119,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
         alert(`最多上傳 ${MAX_PHOTOS} 張照片。`);
         break;
       }
-      if (!file.type.startsWith("image/")) continue;
+      if (!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type) || file.size>12582912) {alert("檔案格式不符或超過 12 MB");continue;}
       try {
         const dataUrl = await compressImage(file);
         draftPhotos.push(dataUrl);
@@ -196,7 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>
             </div>
           </td>
-          <td>${m.age}</td>
+          <td>${XinXianUI.escapeHtml(m.age)}</td>
           <td>${XinXianUI.escapeHtml(m.city)}</td>
           <td><span class="badge ${on ? "badge-on" : "badge-off"}">${on ? "啟用中" : "已停用"}</span></td>
           <td>
@@ -369,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
         alert(`最多上傳 ${MAX_REVIEW_PHOTOS} 張圖片。`);
         break;
       }
-      if (!file.type.startsWith("image/")) continue;
+      if (!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type) || file.size>12582912) {alert("檔案格式不符或超過 12 MB");continue;}
       try {
         const dataUrl = await compressImage(file);
         draftReviewPhotos.push(dataUrl);

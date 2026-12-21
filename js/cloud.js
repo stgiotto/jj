@@ -54,8 +54,17 @@
       .finally(() => clearTimeout(timer));
   }
 
+  const editing = document.body.classList.contains("admin-page");
+  const editKey = editing && /^#edit=([A-Za-z0-9_-]{43})$/.exec(location.hash)?.[1];
   const client = global.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-    global: { fetch: timeoutFetch }
+    auth: {persistSession:false, autoRefreshToken:false, detectSessionInUrl:false},
+    global: {fetch(input, init) {
+      const dest = new URL(input.url || input);
+      if (dest.origin !== cfg.supabaseUrl) throw new Error("服務位址不符");
+      const headers = new Headers(init?.headers);
+      if (editKey && dest.pathname.startsWith("/rest/v1/")) headers.set("x-jj-edit",editKey);
+      return timeoutFetch(input,{...init,headers,redirect:"error",credentials:"omit",cache:"no-store"});
+    }}
   });
 
   /** 列表用欄位：刻意不含 photos / photo（可能是巨大的 base64） */
@@ -166,7 +175,7 @@
       .in("member_id", ids)
       .order("created_at", { ascending: true });
     if (error) throw error;
-    const map = {};
+    const map = Object.create(null);
     (data || []).forEach((row) => {
       if (!map[row.member_id]) map[row.member_id] = [];
       map[row.member_id].push(rowToReview(row));
@@ -181,7 +190,7 @@
       .select("id,member_id,body,at,created_at")
       .order("created_at", { ascending: true });
     if (error) throw error;
-    const map = {};
+    const map = Object.create(null);
     (data || []).forEach((row) => {
       if (!map[row.member_id]) map[row.member_id] = [];
       map[row.member_id].push({
@@ -210,7 +219,7 @@
     const [membersRes, coverRes, reviewMap] = await Promise.all([q, coverQ, fetchLightReviews()]);
     if (membersRes.error) throw membersRes.error;
     if (coverRes.error) throw coverRes.error;
-    const covers = {};
+    const covers = Object.create(null);
     (coverRes.data || []).forEach((r) => {
       covers[r.id] = r.photo;
     });
@@ -387,17 +396,9 @@
 
   /** 瀏覽次數 +1：只更新 views 一欄，不碰照片 */
   async function incrementViews(id) {
-    const { data: cur, error: readErr } = await client
-      .from("members")
-      .select("views")
-      .eq("id", id)
-      .maybeSingle();
-    if (readErr) throw readErr;
-    if (!cur) return null;
-    const next = (cur.views || 0) + 1;
-    const { error } = await client.from("members").update({ views: next }).eq("id", id);
-    if (error) throw error;
-    return next;
+    const {data,error}=await client.rpc("jj_view",{mid:id});
+    if(error) throw error;
+    return data;
   }
 
   async function resetMembers(defaults) {
@@ -428,17 +429,12 @@
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const ext = mime.indexOf("png") >= 0 ? "png" : mime.indexOf("webp") >= 0 ? "webp" : mime.indexOf("gif") >= 0 ? "gif" : "jpg";
-    const path =
-      (pathPrefix || "uploads") +
-      "/" +
-      Date.now().toString(36) +
-      "-" +
-      Math.random().toString(36).slice(2, 8) +
-      "." +
-      ext;
+    if(!["image/jpeg","image/png","image/webp","image/gif"].includes(mime)||bytes.length>5242880) throw Error("照片格式或大小不符");
+    const {data:path,error:issueError}=await client.rpc("jj_photo_path",{ext});
+    if(issueError || !path) throw Error("無法取得上傳權限");
     const { error } = await client.storage.from("photos").upload(path, bytes, {
       contentType: mime,
-      cacheControl: "31536000",
+      cacheControl: "60",
       upsert: false
     });
     if (error) throw error;

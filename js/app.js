@@ -3,12 +3,12 @@
  */
 (function (global) {
   function avatarStyle(hue) {
-    const h = hue ?? 260;
+    const h = Number.isFinite(hue) ? hue % 360 : 260;
     return `background: linear-gradient(145deg, hsl(${h} 70% 48%), hsl(${(h + 40) % 360} 75% 35%));`;
   }
 
   function initials(name) {
-    if (!name) return "?";
+    if (!name || typeof name !== "string") return "?";
     return name.trim().slice(0, 1);
   }
 
@@ -16,47 +16,69 @@
     return "background: linear-gradient(145deg, #3b82f6, #1d4ed8);";
   }
 
+  // 只預覽既有示範圖、本專案的相片及舊版壓縮圖片。未通過的網址不送出請求。
+  function isPhotoSource(src) {
+    if (typeof src !== "string" || !src) return false;
+    if (/^img\/demo\/[1-6]\.svg$/.test(src)) return true;
+    if (/^data:/i.test(src)) {
+      if (src.length > 4 * Math.ceil(5 * 1024 * 1024 / 3) + 32) return false;
+      return /^data:image\/(?:jpeg;base64,\/9j\/|png;base64,iVBORw0KGgo|gif;base64,R0lGOD|webp;base64,UklGR[A-Za-z0-9+/]{7}RUJQ)[A-Za-z0-9+/]*={0,2}$/.test(src);
+    }
+    if (src.length > 4096 || !src.startsWith("https://")) return false;
+    try {
+      const url = new URL(src);
+      const base = new URL(global.XINXIAN_CLOUD.supabaseUrl);
+      if (url.origin !== base.origin || url.username || url.password || url.hash || url.href !== src) return false;
+      const path = /^\/storage\/v1\/object\/(public|sign)\/photos\/(.+)$/.exec(url.pathname);
+      if (!path || !path[2].split("/").every(part => part && !/[\u0000-\u001f\\/%]/.test(decodeURIComponent(part)))) return false;
+      return path[1] === "public" ? !url.search : /^\?token=[A-Za-z0-9_.-]+$/.test(url.search);
+    } catch {
+      return false;
+    }
+  }
+
   function memberPhotos(member) {
-    if (!member) return [];
-    if (Array.isArray(member.photos) && member.photos.length) return member.photos.filter(Boolean);
-    if (member.photo) return [member.photo];
-    return [];
+    const photos = Array.isArray(member?.photos) ? member.photos.filter(isPhotoSource) : [];
+    return photos.length || !isPhotoSource(member?.photo) ? photos : [member.photo];
+  }
+
+  function photoHtml(src) {
+    return isPhotoSource(src) ? `<img src="${escapeHtml(src)}" alt="" referrerpolicy="no-referrer" />` : "";
   }
 
   function avatarHtml(member, sizeClass = "") {
-    const cls = ("avatar " + sizeClass).trim();
+    const cls = escapeHtml(("avatar " + sizeClass).trim());
     const photos = memberPhotos(member);
     if (photos.length) {
-      return `<div class="${cls} avatar-photo"><img src="${escapeHtml(photos[0])}" alt="" /></div>`;
+      return `<div class="${cls} avatar-photo">${photoHtml(photos[0])}</div>`;
     }
     const name = member?.name || "?";
     return `<div class="${cls} avatar-nameplate" style="${defaultAvatarStyle()}" title="${escapeHtml(name)}"><span>${escapeHtml(name)}</span></div>`;
   }
 
   function escapeHtml(str) {
-    return String(str ?? "")
+    return (["string", "number", "boolean"].includes(typeof str) ? String(str) : "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function chipsHtml(interests) {
-    return (interests || [])
+    return (Array.isArray(interests) ? interests : [])
       .map((i) => `<span class="chip">${escapeHtml(i)}</span>`)
       .join("");
   }
 
   function reviewsHtml(member) {
-    const reviews = [...(member?.reviews || [])].reverse();
+    const reviews = (Array.isArray(member?.reviews) ? member.reviews : []).filter(Boolean).reverse();
     if (!reviews.length) {
       return `<div class="front-reviews"><h3>評價</h3><p class="review-empty">尚無評價</p></div>`;
     }
     const items = reviews
       .map((r) => {
-        const pics = (r.photos || [])
-          .map((src) => `<img src="${escapeHtml(src)}" alt="" />`)
-          .join("");
+        const pics = Array.isArray(r.photos) ? r.photos.map(photoHtml).join("") : "";
         return `<div class="review-item">
           <div>${escapeHtml(r.text)}</div>
           ${pics ? `<div class="pics">${pics}</div>` : ""}
@@ -77,17 +99,16 @@
     const reason =
       (global.XinXianStore && global.XinXianStore.describeError
         ? global.XinXianStore.describeError(err)
-        : (err && err.message) || String(err)) || "未知錯誤";
+        : "請稍後再試。");
     const inner = `
       <div class="load-error" role="alert">
         <strong>${escapeHtml(o.title || "載入失敗")}</strong>
-        <p>原因：${escapeHtml(reason)}</p>
-        <p class="load-error-hint">這是真實的雲端讀取錯誤，並非沒有資料；網站不會再拿示範資料頂替。</p>
+        <p>${escapeHtml(reason)}</p>
         <button type="button" class="btn btn-primary btn-sm" data-retry>重試</button>
       </div>`;
     container.innerHTML =
       o.tag === "tr"
-        ? `<tr><td colspan="${o.colspan || 5}" style="padding:1.5rem">${inner}</td></tr>`
+        ? `<tr><td colspan="${Number.isInteger(o.colspan) ? o.colspan : 5}" style="padding:1.5rem">${inner}</td></tr>`
         : `<div class="empty-state glass-card" style="grid-column:1/-1;padding:1.5rem">${inner}</div>`;
     const btn = container.querySelector("[data-retry]");
     if (btn && typeof onRetry === "function") {
@@ -238,6 +259,8 @@
     defaultAvatarStyle,
     initials,
     memberPhotos,
+    isPhotoSource,
+    photoHtml,
     avatarHtml,
     escapeHtml,
     chipsHtml,

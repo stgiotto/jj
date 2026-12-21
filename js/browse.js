@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ${cover}
         <div class="card-body">
           <h3>${XinXianUI.escapeHtml(m.name)}</h3>
-          <div class="meta">${m.age} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
+          <div class="meta">${XinXianUI.escapeHtml(m.age)} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
           <p class="bio">${XinXianUI.escapeHtml(m.bio)}</p>
           ${(m.reviews || []).length ? `<div class="meta review-count">評價 ${(m.reviews || []).length} 則</div>` : ""}
         </div>
@@ -240,7 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="detail-header detail-header-text">
         <div>
           <h2>${XinXianUI.escapeHtml(m.name)}</h2>
-          <div class="meta">${m.age} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
+          <div class="meta">${XinXianUI.escapeHtml(m.age)} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
         </div>
       </div>
       ${gallery}

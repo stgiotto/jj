@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     area.innerHTML = `
       <article class="glass-card swipe-card" id="current-card">
         ${XinXianUI.avatarHtml(m, "avatar-xl")}
-        <h2>${XinXianUI.escapeHtml(m.name)}，${m.age}</h2>
+        <h2>${XinXianUI.escapeHtml(m.name)}，${XinXianUI.escapeHtml(m.age)}</h2>
         <div class="meta">${XinXianUI.escapeHtml(m.city)} · ${XinXianUI.escapeHtml(m.gender)}</div>
         <p class="bio">${XinXianUI.escapeHtml(m.bio)}</p>${XinXianUI.reviewsHtml(m)}
               </article>

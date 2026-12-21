@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://suiiisnmtgepbrtzxpxv.supabase.co; connect-src https://suiiisnmtgepbrtzxpxv.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>金杏福外送茶管理</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261221a" />
+  <meta name="robots" content="noindex,nofollow"><title>金杏福外送茶管理</title>
+  <link rel="stylesheet" href="css/styles.css?v=guard1" />
 </head>
 <body class="admin-page">
   <nav class="site-nav site-nav-title-only">
@@ -19,16 +21,14 @@
   <main class="container admin-layout">
     <header class="page-header">
       <h1>妹妹管理</h1>
-      <p class="region-blurb" style="display:block;color:var(--text-muted);max-width:36rem">此頁沒有公開入口，只有知道網址的人能使用。<span id="admin-cloud-note">本機模式：變更只存在此瀏覽器。</span></p>
+      <p class="region-blurb" style="display:block;color:var(--text-muted);max-width:36rem">請妥善保管完整編輯連結。<span id="admin-cloud-note">本機模式：變更只存在此瀏覽器。</span></p>
     </header>
 
     <div class="admin-toolbar">
       <input type="search" id="admin-search" class="field search" placeholder="搜尋…" />
       <button type="button" class="btn btn-ghost btn-sm" id="btn-migrate" title="把資料庫裡舊的 base64 照片搬到 Storage">遷移舊照片</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="btn-migrate" title="把資料庫裡舊的 base64 照片搬到 Storage">遷移舊照片</button>
       <button type="button" class="btn btn-primary btn-sm" id="btn-add">＋ 新增妹妹</button>
     </div>
-    <div class="legacy-banner" id="legacy-banner" hidden></div>
     <div class="legacy-banner" id="legacy-banner" hidden></div>
 
     <div class="table-wrap">
@@ -74,7 +74,7 @@
           <div class="photo-upload-multi">
             <div class="photo-grid" id="e-photo-grid"></div>
             <div class="photo-actions">
-              <input type="file" id="e-photo" accept="image/*" multiple />
+              <input type="file" id="e-photo" accept="image/png,image/jpeg,image/webp,image/gif" multiple />
               <button type="button" class="btn btn-ghost btn-sm" id="e-photo-clear">清空照片</button>
               <span style="color:var(--text-muted);font-size:0.8rem">最多 6 張，會自動壓縮</span>
             </div>
@@ -111,7 +111,7 @@
           <div class="photo-upload-multi">
             <div class="photo-grid" id="r-photo-grid"></div>
             <div class="photo-actions">
-              <input type="file" id="r-photo" accept="image/*" multiple />
+              <input type="file" id="r-photo" accept="image/png,image/jpeg,image/webp,image/gif" multiple />
               <button type="button" class="btn btn-ghost btn-sm" id="r-photo-clear">清空圖片</button>
               <span style="color:var(--text-muted);font-size:0.8rem">最多 4 張</span>
             </div>
@@ -151,12 +151,12 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=20261018e"></script>
-  <script src="js/cloud.js?v=20261018e"></script>
-  <script src="js/data.js?v=20261018e"></script>
-  <script src="js/storage.js?v=20261018e"></script>
-  <script src="js/app.js?v=20261018e"></script>
-  <script src="js/admin.js?v=20261211a"></script>
+  <script src="js/supabase-2.99.3.js"></script>
+  <script src="js/config.js?v=guard1"></script>
+  <script src="js/cloud.js?v=guard1"></script>
+  <script src="js/data.js?v=guard1"></script>
+  <script src="js/storage.js?v=guard1"></script>
+  <script src="js/app.js?v=guard1"></script>
+  <script src="js/admin.js?v=guard1"></script>
 </body>
 </html>
