@@ -1410,7 +1410,6 @@ body.admin-page::before {
 .location {display:flex;align-items:center;gap:.4rem;color:#dccbd2;margin-top:.32rem;font-size:.9rem}
 .location svg {width:15px;fill:none;stroke:var(--pearl);stroke-width:1.7}
 .location span {color:#be9385}
-.card-arrow {position:absolute;top:.75rem;right:1.15rem;color:var(--pearl);font-size:1.2rem}
 :is(.profile-card,#detail-body) .chip-row {margin-top:1rem;gap:.45rem}
 :is(.profile-card,#detail-body) .chip {background:#f4bd9d0c;border-color:#f4bd9d40;color:#ffddc8;font-size:.8rem}
 :is(.profile-card,#detail-body) .measurements {
@@ -1457,10 +1456,5 @@ body.admin-page::before {
 }
 #detail-body .profile-card .portrait:has(img) {max-height:42vh;max-height:42svh}
 #detail-body .profile-card .pick-title {margin-bottom:1rem}
-.profile-card:has(.portrait img) .card-arrow {
-  top:2rem;right:2rem;z-index:1;pointer-events:none;
-  width:2rem;height:2rem;display:grid;place-items:center;
-  border-radius:50%;background:#19151eaa;color:white;
-}
 #detail-body .detail-hero {aspect-ratio:auto;max-height:none}
 #detail-body .detail-hero img {height:auto;max-height:70vh;object-fit:contain}

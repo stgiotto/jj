@@ -147,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function profileCard(m, recommended = false) {
     return `<article class="glass-card profile-card" data-id="${XinXianUI.escapeHtml(m.id)}" tabindex="0" role="button">
-      ${recommended ? '<div class="pick-title">熱門推薦</div>' : '<span class="card-arrow" aria-hidden="true">↗</span>'}
+      ${recommended ? '<div class="pick-title">熱門推薦</div>' : ''}
       ${identity(m)}
       ${tagsHtml(m)}
       ${XinXianUI.measurements(m)}
