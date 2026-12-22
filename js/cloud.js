@@ -434,7 +434,7 @@
     if(issueError || !path) throw Error("無法取得上傳權限");
     const { error } = await client.storage.from("photos").upload(path, bytes, {
       contentType: mime,
-      cacheControl: "60",
+      cacheControl: "600",
       upsert: false
     });
     if (error) throw error;

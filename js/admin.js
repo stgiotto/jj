@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           canvas.height = height;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL("image/jpeg", 0.72));
+          resolve(window.compactPhoto(canvas));
         };
         img.src = reader.result;
       };
@@ -171,7 +171,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /** 包一層：失敗時顯示原因 + 重試按鈕，不再只寫「載入失敗」 */
-  async function render() {
+  async function render(refreshUsage = true) {
+    if (refreshUsage) window.updateCapacity();
     try {
       await renderInner();
     } catch (err) {
@@ -367,7 +368,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("btn-add").addEventListener("click", () => openEditor(null));
   search.addEventListener("input", () => {
-    render();
+    render(false);
   });
 
   document.getElementById("r-photo-grid").addEventListener("click", (e) => {
