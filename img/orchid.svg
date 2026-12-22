@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" fill="none" stroke="#f6bc9d" stroke-width=".75">
+ <g opacity=".28">
+  <path d="M164-15Q117 13 113 44T69 93M151 31Q120 57 132 99T107 155M140 78Q112 97 115 131"/>
+  <g id="bloom" transform="translate(111 52)">
+   <path id="leaf" d="M0 0C-24-21-24-49-10-54S17-30 0 0ZM0 0Q-11-19-9-49"/>
+   <use href="#leaf" transform="rotate(68)"/><use href="#leaf" transform="rotate(140)"/><use href="#leaf" transform="rotate(210)"/><use href="#leaf" transform="rotate(282)"/>
+   <circle r="4" fill="#f6bc9d"/>
+  </g>
+  <use href="#bloom" transform="translate(88 66) scale(.53)"/>
+ </g>
+ <path d="M56 14q0 7 6 7-6 0-6 7 0-7-6-7 6 0 6-7M83 92q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5" fill="#ffdbac" opacity=".65"/>
+</svg>

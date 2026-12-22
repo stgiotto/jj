@@ -133,23 +133,31 @@ document.addEventListener("DOMContentLoaded", () => {
     return chips ? `<div class="chip-row" aria-label="個人標籤">${chips}</div>` : "";
   }
 
-  function profileCard(m, recommended = false) {
+  function identity(m, detail = false) {
     const esc = XinXianUI.escapeHtml;
     const photo = XinXianUI.memberPhotos(m)[0];
-    const cover = photo
-      ? `<div class="card-cover"><img src="${esc(photo)}" alt=""></div>`
-      : recommended ? "" : `<div class="card-cover card-cover-fallback" style="${XinXianUI.defaultAvatarStyle()}"><span>${esc(m.name)}</span></div>`;
-    return `<article class="glass-card profile-card" data-id="${esc(m.id)}" tabindex="0" role="button">
-      ${cover}
-      <div class="card-body">
-        <h3>${esc(m.name)}</h3>
-        <div class="meta">${esc(m.city)} · ${esc(m.age)} 歲</div>
-        ${tagsHtml(m)}
-        ${XinXianUI.measurements(m)}
-        ${recommended ? '<span class="view-profile">查看個人簡介 →</span>' : ""}
-      </div>
+    const letter = Array.from(m.name.trim()).pop() || "✦";
+    const avatar = photo ? `<img src="${esc(photo)}" alt="" loading="lazy">` : "";
+    return `<div class="identity">
+      ${photo && detail ? "" : `<span class="portrait" aria-hidden="true">${esc(letter)}${avatar}</span>`}
+      <div><h3>${esc(m.name)}</h3>
+      <div class="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>${esc(m.city)} <span>·</span> ${esc(m.age)} 歲</div></div>
+    </div>`;
+  }
+
+  function profileCard(m, recommended = false) {
+    return `<article class="glass-card profile-card" data-id="${XinXianUI.escapeHtml(m.id)}" tabindex="0" role="button">
+      ${recommended ? '<div class="pick-title">熱門推薦</div>' : '<span class="card-arrow" aria-hidden="true">↗</span>'}
+      ${identity(m)}
+      ${tagsHtml(m)}
+      ${XinXianUI.measurements(m)}
+      ${recommended ? '<span class="view-profile">查看個人簡介 <span aria-hidden="true">→</span></span>' : ""}
     </article>`;
   }
+
+  document.addEventListener("error", event => {
+    if (event.target.matches?.(".portrait img")) event.target.remove();
+  }, true);
 
   async function renderInner() {
     updateHeading();
@@ -239,12 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : "";
     detailBody.innerHTML = `
       ${hero}
-      <div class="detail-header detail-header-text">
-        <div>
-          <h2>${XinXianUI.escapeHtml(m.name)}</h2>
-          <div class="meta">${XinXianUI.escapeHtml(m.city)} · ${XinXianUI.escapeHtml(m.age)} 歲</div>
-        </div>
-      </div>
+      ${identity(m,true)}
       ${tagsHtml(m)}
       ${gallery}
       ${XinXianUI.measurements(m)}
@@ -276,7 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const url = new URL(location.href);
     url.searchParams.delete("pick");
     history.replaceState(null, "", url);
-    detailBody.innerHTML = `<div class="surprise-banner">熱門推薦</div>${profileCard(pick,true)}`;
+    detailBody.innerHTML = profileCard(pick,true);
     XinXianUI.openModal("detail-modal");
     detailBody.querySelector(".profile-card").focus({preventScroll:true});
   }
