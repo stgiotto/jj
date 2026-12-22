@@ -22,6 +22,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const editTitle = document.getElementById("edit-title");
   const photoInput = document.getElementById("e-photo");
   const photoGrid = document.getElementById("e-photo-grid");
+  const tags = document.getElementById("e-tags");
+  const readTags = () => [...new Set(tags.value.split(/[,，、]+/).map(v => v.trim()).filter(Boolean))];
+  function previewTags() {
+    document.getElementById("tag-preview").innerHTML = XinXianUI.chipsHtml(readTags());
+  }
+  tags.addEventListener("input", previewTags);
   const bioInput = document.getElementById("e-bio");
   const bioCount = document.getElementById("e-bio-count");
 
@@ -292,6 +298,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("e-name").value = member?.name || "";
     document.getElementById("e-age").value = member?.age || "";
     document.getElementById("e-city").value = member?.city || "";
+    tags.value = (member?.interests || []).join("、");
+    previewTags();
     document.getElementById("e-height").value = member?.height_cm ?? "";
     document.getElementById("e-weight").value = member?.weight_kg ?? "";
     document.getElementById("e-cup").value = member?.cup_size ?? "";
@@ -352,7 +360,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           weight_kg: document.getElementById("e-weight").valueAsNumber || null,
           cup_size: document.getElementById("e-cup").value.toUpperCase() || null,
           bio: document.getElementById("e-bio").value.trim(),
-          interests: existing?.interests || [],
+          interests: readTags(),
           avatarHue: 210,
           photos: draftPhotos.slice(),
           photo: draftPhotos[0] || "",

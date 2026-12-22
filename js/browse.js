@@ -128,6 +128,29 @@ document.addEventListener("DOMContentLoaded", () => {
       <button type="button" class="btn btn-ghost btn-sm" data-page="next" ${page >= totalPages ? "disabled" : ""}>下一頁</button>`;
   }
 
+  function tagsHtml(m) {
+    const chips = XinXianUI.chipsHtml(m.interests);
+    return chips ? `<div class="chip-row" aria-label="個人標籤">${chips}</div>` : "";
+  }
+
+  function profileCard(m, recommended = false) {
+    const esc = XinXianUI.escapeHtml;
+    const photo = XinXianUI.memberPhotos(m)[0];
+    const cover = photo
+      ? `<div class="card-cover"><img src="${esc(photo)}" alt=""></div>`
+      : recommended ? "" : `<div class="card-cover card-cover-fallback" style="${XinXianUI.defaultAvatarStyle()}"><span>${esc(m.name)}</span></div>`;
+    return `<article class="glass-card profile-card" data-id="${esc(m.id)}" tabindex="0" role="button">
+      ${cover}
+      <div class="card-body">
+        <h3>${esc(m.name)}</h3>
+        <div class="meta">${esc(m.city)} · ${esc(m.age)} 歲</div>
+        ${tagsHtml(m)}
+        ${XinXianUI.measurements(m)}
+        ${recommended ? '<span class="view-profile">查看個人簡介 →</span>' : ""}
+      </div>
+    </article>`;
+  }
+
   async function renderInner() {
     updateHeading();
     updateRegionNav();
@@ -155,25 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const start = (page - 1) * PAGE_SIZE;
     const pageList = list.slice(start, start + PAGE_SIZE);
-    grid.innerHTML = pageList
-      .map((m) => {
-        const photos = XinXianUI.memberPhotos(m);
-        const cover = photos.length
-          ? `<div class="card-cover"><img src="${XinXianUI.escapeHtml(photos[0])}" alt="" /></div>`
-          : `<div class="card-cover card-cover-fallback" style="${XinXianUI.defaultAvatarStyle ? XinXianUI.defaultAvatarStyle() : "background:linear-gradient(145deg,#3b82f6,#1d4ed8)"}"><span>${XinXianUI.escapeHtml(m.name)}</span></div>`;
-        return `
-      <article class="glass-card profile-card" data-id="${XinXianUI.escapeHtml(m.id)}" tabindex="0" role="button">
-        ${cover}
-        <div class="card-body">
-          <h3>${XinXianUI.escapeHtml(m.name)}</h3>
-          <div class="meta">${XinXianUI.escapeHtml(m.age)} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
-          ${XinXianUI.measurements(m)}
-          <p class="bio">${XinXianUI.escapeHtml(m.bio)}</p>
-          ${(m.reviews || []).length ? `<div class="meta review-count">評價 ${(m.reviews || []).length} 則</div>` : ""}
-        </div>
-      </article>`;
-      })
-      .join("");
+    grid.innerHTML = pageList.map(m => profileCard(m)).join("");
     renderPager(total, totalPages);
   }
 
@@ -208,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function showDetail(id, opts = {}) {
+  async function showDetail(id) {
     const bumping = bumpViews(id);
     detailBody.innerHTML = `<p style="padding:2rem;text-align:center;color:var(--text-muted)">載入中…</p>`;
     XinXianUI.openModal("detail-modal");
@@ -218,16 +223,13 @@ document.addEventListener("DOMContentLoaded", () => {
       m = await XinXianStore.getMemberById(id);
     } catch (err) {
       console.error(err);
-      XinXianUI.showLoadError(detailBody, err, () => showDetail(id, opts), { title: "載入會員資料失敗" });
+      XinXianUI.showLoadError(detailBody, err, () => showDetail(id), { title: "載入會員資料失敗" });
       return;
     }
     if (!m || m.active === false) {
       XinXianUI.closeModal("detail-modal");
       return;
     }
-    const banner = opts.surprise
-      ? `<div class="surprise-banner">熱門推薦</div>`
-      : "";
     const photos = XinXianUI.memberPhotos(m);
     const hero = photos.length
       ? `<div class="detail-hero"><img src="${XinXianUI.escapeHtml(photos[0])}" alt="" /></div>`
@@ -236,14 +238,14 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `<div class="detail-gallery">${photos.slice(1).map((src) => `<img src="${XinXianUI.escapeHtml(src)}" alt="" />`).join("")}</div>`
       : "";
     detailBody.innerHTML = `
-      ${banner}
       ${hero}
       <div class="detail-header detail-header-text">
         <div>
           <h2>${XinXianUI.escapeHtml(m.name)}</h2>
-          <div class="meta">${XinXianUI.escapeHtml(m.age)} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
+          <div class="meta">${XinXianUI.escapeHtml(m.city)} · ${XinXianUI.escapeHtml(m.age)} 歲</div>
         </div>
       </div>
+      ${tagsHtml(m)}
       ${gallery}
       ${XinXianUI.measurements(m)}
       <h3 class="bio-title">個人簡介</h3>
@@ -274,22 +276,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const url = new URL(location.href);
     url.searchParams.delete("pick");
     history.replaceState(null, "", url);
-    await showDetail(pick.id, { surprise: true });
+    detailBody.innerHTML = `<div class="surprise-banner">熱門推薦</div>${profileCard(pick,true)}`;
+    XinXianUI.openModal("detail-modal");
+    detailBody.querySelector(".profile-card").focus({preventScroll:true});
   }
 
-  grid.addEventListener("click", (e) => {
+  function activateCard(e) {
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
     const card = e.target.closest(".profile-card");
-    if (card) showDetail(card.dataset.id);
-  });
-  grid.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      const card = e.target.closest(".profile-card");
-      if (card) {
-        e.preventDefault();
-        showDetail(card.dataset.id);
-      }
-    }
-  });
+    if (!card) return;
+    e.preventDefault();
+    detailBody.parentElement.scrollTop = 0;
+    showDetail(card.dataset.id);
+  }
+  for (const container of [grid, detailBody]) {
+    container.addEventListener("click", activateCard);
+    container.addEventListener("keydown", activateCard);
+  }
 
   sortTabs.addEventListener("click", (e) => {
     const btn = e.target.closest(".sort-btn");

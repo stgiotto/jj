@@ -1445,3 +1445,15 @@ body.admin-page::before {
 .profile-card .measurements dd {font-size:.92rem;}
 .bio-title {font-size:1rem;margin:1.35rem 0 .45rem;}
 .detail-bio {white-space:pre-line;overflow-wrap:anywhere;line-height:1.8;}
+
+.chip-row:empty {display:none}
+.chip-row .chip {overflow-wrap:anywhere;max-width:100%}
+.profile-card .chip-row {margin-top:.35rem}
+#detail-body .profile-card {border:0;box-shadow:none;background:none;transform:none}
+#detail-body .profile-card:focus-visible {outline:2px solid #d8b4fe;outline-offset:-2px}
+#detail-body .profile-card .card-cover {aspect-ratio:auto;border-radius:1rem}
+#detail-body .profile-card img {height:auto;max-height:40vh;object-fit:contain}
+#detail-body .card-body {padding:.85rem .3rem .2rem}
+#detail-body .card-body h3 {font-size:1.4rem}
+#detail-body .chip {font-size:.85rem}
+.view-profile {color:#e9d5ff;text-align:center;font-weight:600;padding:.65rem;background:rgba(192,132,252,.12);border-radius:.8rem}

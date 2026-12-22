@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow"><title>金杏福外送茶管理</title>
-  <link rel="stylesheet" href="css/styles.css?v=profile1" />
+  <link rel="stylesheet" href="css/styles.css?v=tags1" />
 </head>
 <body class="admin-page">
   <nav class="site-nav site-nav-title-only">
@@ -69,6 +69,12 @@
             <label for="e-city">城市</label>
             <select id="e-city" class="field" required><option value="">請選擇</option></select>
           </div>
+        </div>
+        <div class="filter-group">
+          <label for="e-tags">個人標籤</label>
+          <input type="text" class="field" id="e-tags" aria-describedby="tag-help" placeholder="例如：健談、喜歡旅行、咖啡迷">
+          <small id="tag-help">選填，用頓號或逗號分隔。儲存後會公開顯示在小卡上。</small>
+          <div id="tag-preview" class="chip-row"></div>
         </div>
         <div class="filter-group">
           <label for="e-height">身高（公分）</label>
@@ -166,12 +172,12 @@
   </footer>
 
   <script src="js/supabase-2.99.3.js"></script>
-  <script src="js/config.js?v=profile1"></script>
-  <script src="js/cloud.js?v=profile1"></script>
-  <script src="js/data.js?v=profile1"></script>
-  <script src="js/storage.js?v=profile1"></script>
-  <script src="js/app.js?v=profile1"></script>
-  <script src="js/capacity.js?v=profile1"></script>
-  <script src="js/admin.js?v=profile1"></script>
+  <script src="js/config.js?v=tags1"></script>
+  <script src="js/cloud.js?v=tags1"></script>
+  <script src="js/data.js?v=tags1"></script>
+  <script src="js/storage.js?v=tags1"></script>
+  <script src="js/app.js?v=tags1"></script>
+  <script src="js/capacity.js?v=tags1"></script>
+  <script src="js/admin.js?v=tags1"></script>
 </body>
 </html>
