@@ -133,21 +133,23 @@ document.addEventListener("DOMContentLoaded", () => {
     return chips ? `<div class="chip-row" aria-label="個人標籤">${chips}</div>` : "";
   }
 
-  function identity(m, detail = false) {
+  function identity(m) {
     const esc = XinXianUI.escapeHtml;
     const photo = XinXianUI.memberPhotos(m)[0];
     const letter = Array.from(m.name.trim()).pop() || "✦";
-    const avatar = photo ? `<img src="${esc(photo)}" alt="" loading="lazy">` : "";
+
     return `<div class="identity">
-      ${photo && detail ? "" : `<span class="portrait" aria-hidden="true">${esc(letter)}${avatar}</span>`}
+      <span class="portrait" aria-hidden="true"${photo ? " hidden" : ""}>${esc(letter)}</span>
       <div><h3>${esc(m.name)}</h3>
       <div class="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>${esc(m.city)} <span>·</span> ${esc(m.age)} 歲</div></div>
     </div>`;
   }
 
   function profileCard(m, recommended = false) {
-    return `<article class="glass-card profile-card" data-id="${XinXianUI.escapeHtml(m.id)}" tabindex="0" role="button">
+    const cover = XinXianUI.memberPhotos(m)[0];
+    return `<article class="glass-card profile-card${cover ? " photo-card" : ""}" data-id="${XinXianUI.escapeHtml(m.id)}" tabindex="0" role="button">
       ${recommended ? '<div class="pick-title">熱門推薦</div>' : ''}
+      ${cover ? `<img class="profile-cover" src="${XinXianUI.escapeHtml(cover)}" alt="" loading="${recommended ? "eager" : "lazy"}">` : ""}
       ${identity(m)}
       ${tagsHtml(m)}
       ${XinXianUI.measurements(m)}
@@ -156,7 +158,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.addEventListener("error", event => {
-    if (event.target.matches?.(".portrait img")) event.target.remove();
+    if (!event.target.matches?.(".profile-cover")) return;
+    const card = event.target.closest(".profile-card");
+    card.classList.remove("photo-card");
+    card.querySelector(".portrait").hidden = false;
+    event.target.remove();
   }, true);
 
   async function renderInner() {
@@ -247,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : "";
     detailBody.innerHTML = `
       ${hero}
-      ${identity(m,true)}
+      ${identity(m)}
       ${tagsHtml(m)}
       ${gallery}
       ${XinXianUI.measurements(m)}
