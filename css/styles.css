@@ -1438,3 +1438,29 @@ body.admin-page::before {
 #detail-body .detail-bio {color:#e2d3d9}
 #detail-body .bio-title {color:var(--pearl)}
 #detail-body .detail-hero {margin-bottom:1rem}
+
+/* Photo cards keep the compact monogram layout if an image fails to load. */
+.profile-card .identity:has(.portrait img) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  padding-right:0;
+  gap:.9rem;
+}
+.profile-card .portrait:has(img), #detail-body .profile-card .portrait:has(img) {
+  width:100%;
+  aspect-ratio:4 / 5;
+  max-height:430px;
+  border-radius:15px;
+  background:#19151e;
+  font-size:0;
+  box-shadow:0 0 0 1px #ffddbc26;
+}
+#detail-body .profile-card .portrait:has(img) {max-height:42vh;max-height:42svh}
+#detail-body .profile-card .pick-title {margin-bottom:1rem}
+.profile-card:has(.portrait img) .card-arrow {
+  top:2rem;right:2rem;z-index:1;pointer-events:none;
+  width:2rem;height:2rem;display:grid;place-items:center;
+  border-radius:50%;background:#19151eaa;color:white;
+}
+#detail-body .detail-hero {aspect-ratio:auto;max-height:none}
+#detail-body .detail-hero img {height:auto;max-height:70vh;object-fit:contain}
