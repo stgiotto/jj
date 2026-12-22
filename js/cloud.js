@@ -69,7 +69,7 @@
 
   /** 列表用欄位：刻意不含 photos / photo（可能是巨大的 base64） */
   const LIST_COLS =
-    "id,name,age,city,gender,bio,interests,active,avatar_hue,created_days_ago,heat,views,created_at";
+    "id,name,age,city,gender,bio,height_cm,weight_kg,cup_size,interests,active,avatar_hue,created_days_ago,heat,views,created_at";
 
   function isDataUrl(v) {
     return typeof v === "string" && v.slice(0, 5).toLowerCase() === "data:";
@@ -93,6 +93,27 @@
    * light=true：列表用的輕量會員（photos 只含封面 URL、reviews 不含圖片），
    * 帶 _light 旗標；輕量物件寫回雲端時不會動到 photos／reviews（見 memberToRow / upsertMember）。
    */
+  function profileFields(row) {
+    const fields = {height_cm:row.height_cm, weight_kg:row.weight_kg, cup_size:row.cup_size, bio:row.bio};
+    // Only separate the old labelled header. Preserve ambiguous lines verbatim.
+    const parts = (row.bio || "").split(/\r?\n簡介[：:]/);
+    if (parts.length !== 2 || !parts[1].trim() || !parts[0].startsWith("小名：")) return fields;
+    const keep = [];
+    for (const raw of parts[0].split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line === "小名：" + row.name || line === "年齡：" + row.age + "歲") continue;
+      const h = /^身高[：:]\s*([1-9]\d{1,2}(?:\.\d)?)\s*(?:cm|公分)$/i.exec(line);
+      const w = /^體重[：:]\s*([1-9]\d{0,2}(?:\.\d)?)\s*(?:kg|公斤)$/i.exec(line);
+      const c = /^罩杯[：:]\s*([a-z]{1,3}\+?)$/i.exec(line);
+      if (h && +h[1]<300 && fields.height_cm == null) fields.height_cm = +h[1];
+      else if (w && fields.weight_kg == null) fields.weight_kg = +w[1];
+      else if (c && fields.cup_size == null) fields.cup_size = c[1].toUpperCase();
+      else keep.push(raw);
+    }
+    fields.bio = [...keep, parts[1].trim()].join("\n");
+    return fields;
+  }
+
   function rowToMember(row, reviews, light) {
     const photos = light ? (row.photo ? [row.photo] : []) : asArray(row.photos);
     const photo = row.photo || photos[0] || "";
@@ -102,7 +123,7 @@
       age: row.age,
       city: row.city,
       gender: row.gender,
-      bio: row.bio,
+      ...profileFields(row),
       interests: asArray(row.interests),
       active: row.active !== false,
       avatarHue: row.avatar_hue ?? 210,
@@ -126,6 +147,9 @@
       city: m.city || "",
       gender: m.gender || "女",
       bio: m.bio || "",
+      height_cm: m.height_cm,
+      weight_kg: m.weight_kg,
+      cup_size: m.cup_size,
       interests: asArray(m.interests),
       active: m.active !== false,
       avatar_hue: m.avatarHue ?? 210,

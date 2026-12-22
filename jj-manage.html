@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow"><title>金杏福外送茶管理</title>
-  <link rel="stylesheet" href="css/styles.css?v=cap1" />
+  <link rel="stylesheet" href="css/styles.css?v=profile1" />
 </head>
 <body class="admin-page">
   <nav class="site-nav site-nav-title-only">
@@ -71,6 +71,19 @@
           </div>
         </div>
         <div class="filter-group">
+          <label for="e-height">身高（公分）</label>
+          <input class="field" id="e-height" type="number" inputmode="decimal" min="0.1" max="299.9" step="0.1" placeholder="例如 163">
+        </div>
+        <div class="filter-group">
+          <label for="e-weight">體重（公斤）</label>
+          <input class="field" id="e-weight" type="number" inputmode="decimal" min="0.1" max="999.9" step="0.1" placeholder="例如 46">
+        </div>
+        <div class="filter-group">
+          <label for="e-cup">罩杯</label>
+          <input class="field" id="e-cup" maxlength="4" pattern="[A-Za-z]{1,3}[+]?" title="請填英文字母，可加 +，例如 C、D+ 或 DD" placeholder="例如 C">
+          <small>身高、體重和罩杯皆可留空，未填的項目不會公開顯示。</small>
+        </div>
+        <div class="filter-group">
           <label>照片（可多張）</label>
           <div class="photo-upload-multi">
             <div class="photo-grid" id="e-photo-grid"></div>
@@ -82,7 +95,7 @@
           </div>
         </div>
         <div class="filter-group">
-          <label for="e-bio">介紹文字</label>
+          <label for="e-bio">個人簡介</label>
           <textarea id="e-bio" class="field" rows="6" maxlength="800" required placeholder="寫下介紹（興趣、個性等都寫在這裡）…"></textarea>
           <div style="color:var(--text-muted);font-size:0.8rem;margin-top:0.35rem"><span id="e-bio-count">0</span> / 800</div>
         </div>
@@ -153,12 +166,12 @@
   </footer>
 
   <script src="js/supabase-2.99.3.js"></script>
-  <script src="js/config.js?v=cap1"></script>
-  <script src="js/cloud.js?v=cap1"></script>
-  <script src="js/data.js?v=cap1"></script>
-  <script src="js/storage.js?v=cap1"></script>
-  <script src="js/app.js?v=cap1"></script>
-  <script src="js/capacity.js?v=cap1"></script>
-  <script src="js/admin.js?v=cap1"></script>
+  <script src="js/config.js?v=profile1"></script>
+  <script src="js/cloud.js?v=profile1"></script>
+  <script src="js/data.js?v=profile1"></script>
+  <script src="js/storage.js?v=profile1"></script>
+  <script src="js/app.js?v=profile1"></script>
+  <script src="js/capacity.js?v=profile1"></script>
+  <script src="js/admin.js?v=profile1"></script>
 </body>
 </html>

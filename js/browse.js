@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const hay = [
       m.name,
       m.city,
-      m.bio,
+      m.bio, m.height_cm, m.weight_kg, m.cup_size,
       m.gender,
       String(m.age || ""),
       ...(m.interests || [])
@@ -167,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="card-body">
           <h3>${XinXianUI.escapeHtml(m.name)}</h3>
           <div class="meta">${XinXianUI.escapeHtml(m.age)} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
+          ${XinXianUI.measurements(m)}
           <p class="bio">${XinXianUI.escapeHtml(m.bio)}</p>
           ${(m.reviews || []).length ? `<div class="meta review-count">評價 ${(m.reviews || []).length} 則</div>` : ""}
         </div>
@@ -244,6 +245,8 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
       ${gallery}
+      ${XinXianUI.measurements(m)}
+      <h3 class="bio-title">個人簡介</h3>
       <p class="detail-bio">${XinXianUI.escapeHtml(m.bio)}</p>
       ${XinXianUI.reviewsHtml(m)}`;
     if (sortMode === "views") {

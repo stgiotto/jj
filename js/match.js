@@ -57,7 +57,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ${XinXianUI.avatarHtml(m, "avatar-xl")}
         <h2>${XinXianUI.escapeHtml(m.name)}，${XinXianUI.escapeHtml(m.age)}</h2>
         <div class="meta">${XinXianUI.escapeHtml(m.city)} · ${XinXianUI.escapeHtml(m.gender)}</div>
-        <p class="bio">${XinXianUI.escapeHtml(m.bio)}</p>${XinXianUI.reviewsHtml(m)}
+        ${XinXianUI.measurements(m)}
+          <p class="bio">${XinXianUI.escapeHtml(m.bio)}</p>${XinXianUI.reviewsHtml(m)}
               </article>
       <div class="swipe-actions">
         <button type="button" class="btn btn-icon btn-pass" id="btn-pass" title="略過" aria-label="略過">✕</button>

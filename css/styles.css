@@ -1423,3 +1423,25 @@ body.admin-page::before {
     radial-gradient(ellipse 50% 40% at 50% 100%, rgba(232, 195, 106, 0.08), transparent 50%),
     var(--bg);
 }
+
+.measurements {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  margin:1rem 0;
+}
+.measurements > div {
+  flex:1 1 4.4rem;
+  text-align:center;
+  padding:.65rem .15rem;
+  border:1px solid rgba(201,180,255,.17);
+  background:rgba(188,161,254,.07);
+  border-radius:.8rem;
+}
+.measurements dt {color:var(--text-muted);font-size:.8rem;}
+.measurements dd {margin:.2rem 0 0;font-weight:650;font-size:1.1rem;}
+.measurements small {font-size:.73rem;font-weight:400;margin-left:.18rem;}
+.profile-card .measurements {gap:.3rem;margin:.65rem 0;font-size:.85rem;}
+.profile-card .measurements dd {font-size:.92rem;}
+.bio-title {font-size:1rem;margin:1.35rem 0 .45rem;}
+.detail-bio {white-space:pre-line;overflow-wrap:anywhere;line-height:1.8;}

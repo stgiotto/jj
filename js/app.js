@@ -254,7 +254,17 @@
   }
 
 
+  function measurements(m) {
+    const items = [["身高",m.height_cm,"公分"],["體重",m.weight_kg,"公斤"],["罩杯",m.cup_size,""]]
+      .filter(([,value]) => value != null && value !== "");
+    if (!items.length) return "";
+    return '<dl class="measurements">' + items.map(([label,value,unit]) =>
+      '<div><dt>' + label + '</dt><dd>' + escapeHtml(value) + '<small>' + unit + '</small></dd></div>'
+    ).join("") + '</dl>';
+  }
+
   global.XinXianUI = {
+    measurements,
     avatarStyle,
     defaultAvatarStyle,
     initials,

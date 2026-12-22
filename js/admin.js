@@ -292,6 +292,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("e-name").value = member?.name || "";
     document.getElementById("e-age").value = member?.age || "";
     document.getElementById("e-city").value = member?.city || "";
+    document.getElementById("e-height").value = member?.height_cm ?? "";
+    document.getElementById("e-weight").value = member?.weight_kg ?? "";
+    document.getElementById("e-cup").value = member?.cup_size ?? "";
     document.getElementById("e-bio").value = member?.bio || "";
     draftPhotos = XinXianUI.memberPhotos(member).slice(0, MAX_PHOTOS);
     renderPhotoGrid();
@@ -345,6 +348,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           age,
           city: document.getElementById("e-city").value,
           gender: existing?.gender || "女",
+          height_cm: document.getElementById("e-height").valueAsNumber || null,
+          weight_kg: document.getElementById("e-weight").valueAsNumber || null,
+          cup_size: document.getElementById("e-cup").value.toUpperCase() || null,
           bio: document.getElementById("e-bio").value.trim(),
           interests: existing?.interests || [],
           avatarHue: 210,
